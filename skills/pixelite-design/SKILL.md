@@ -41,7 +41,7 @@ Go in this order, because later areas depend on earlier ones. Skip areas without
 1. **Modules and boundaries**: the main parts of the code, what each one owns, which parts may call which, and where the business rules live. Follow the structure the framework suggests.
 2. **Data model**: the entities, the fields that matter to an FR or BR, keys, relations, required and unique fields, and what happens on delete. For each entity say which FR and BR use it, who owns a record, and how long it is kept. Name the business rules that the database itself enforces and those that code enforces. Ask for a worked example when a rule involves numbers or states. Decide how schema changes reach each environment (migration files in the repository, run on deploy or by hand) and how to undo one.
 3. **Contracts**: for every way the outside touches the product (routes, endpoints, server actions, webhooks, events): input, result, errors, who may call it, and whether repeating it is safe. Skip it when the product has none.
-4. **Access rules**: the roles, what each may do per FR, and the place where it is enforced, so that a missing check cannot hide in one screen.
+4. **Access rules**: the roles, what each may do per FR, how the product recognizes each role (a login, a link token, nothing for anyone), and the place where it is enforced, so that a missing check cannot hide in one screen. If recognizing a role needs something the PRD has no FR for or the tech stack has no choice for (for example a barber login), do not add it: record it under PRD changes needed or Tech stack changes needed.
 5. **Validation, errors and background work**: where input is checked, how an error reaches the user, and what runs outside a request (jobs, schedules, retries) with what happens when it fails.
 6. **Environments and configuration**: which environments exist (local, preview, staging, production) and why each one is needed, what differs between them, where each gets its data (seed or test data locally, never a copy of production data without a decision on personal data), and the list of configuration values and secrets by name: who supplies them, where they are kept, and that none are in the repository. Also: how a release reaches production, how it is rolled back, and what is backed up and how a restore is tested. Use the hosting and deployment choices of the tech stack, and say when this design needs more than they give.
 
@@ -108,13 +108,21 @@ Covers: <FR numbers>
 
 ## Access rules
 
-- <role>: <may do what, per FR>; enforced in: <place>
+### DS-4: <role>
+
+May do: <what, per FR>
+
+Identified by: <how the product knows who it is, for example a login, a link token or none for anyone>
+
+Enforced in: <place>
 
 ## Environments and configuration
 
-### DS-4: <environment>
+### DS-5: <environment>
 
 Purpose: <why it exists>
+
+Needed from: <start | later, and what first needs it>
 
 Differs by: <data, services, URL, keys>
 
@@ -152,6 +160,7 @@ Read the file back and fix what fails:
 - Every FR is served by a contract or a module, and every entity or contract is used by an FR.
 - Every BR is enforced somewhere, and the place is named.
 - Every role in the PRD has its rules under Access rules, and every contract names who may call it.
+- Every role in the design, including one the design introduced, says how it is identified, and that has an FR and a TS choice behind it or is listed under PRD changes needed or Tech stack changes needed.
 - Data that is sensitive or personal has an owner, a retention rule and a deletion path.
 - Every configuration value and secret is listed by name with no value, and none of them is in the repository.
 - Every NFR that shapes the design is met by a decision or is listed in Risks.
