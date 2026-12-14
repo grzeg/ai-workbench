@@ -27,7 +27,7 @@ Slice: $ARGUMENTS (default when empty: the first slice with status `todo` whose 
 - Read `AGENTS.md` for the commands, conventions and suggested skills.
 - The slice does not exist, is already `done`, depends on a slice that is not `done`, or is blocked by an open question (Q, TQ, RQ): say what, and ask whether to settle it first or pick another slice. Do not build around it.
 - The working tree has uncommitted changes that are not yours: say so and ask before you create a branch.
-- For every FR and BR the slice covers, read its text and acceptance criteria in the PRD. The slice's Done when is the target.
+- For every FR, NFR and BR the slice covers, read its text and acceptance criteria in the PRD. Read the Tests convention in `AGENTS.md` to learn how each NFR is measured. The slice's Done when is the target.
 
 ## 2. Plan the tasks
 
@@ -52,10 +52,11 @@ If a task shows that the roadmap or the PRD is wrong or incomplete, stop and tel
 
 ## 5. Verify the slice
 
-Go through every line of Done when, and every acceptance criterion of every FR the slice covers:
+Go through every line of Done when, and every acceptance criterion of every FR and NFR the slice covers:
 
 - Run it, test it or look at it, and write down the evidence: the command and its result, or what you saw.
-- For UI, start the app and check the flow. If you cannot (no browser, no access), say so and mark the criterion as not verified.
+- For UI, start the app and check the flow, including the loading, empty and error state of each screen. If you cannot (no browser, no access), say so and mark the criterion as not verified.
+- For every NFR the slice covers, measure it the way the tech stack says and record the number next to the target: the performance result and the conditions, the browsers and devices it ran on, the accessibility check result. A browser or device you could not run is not verified. Do not claim a target is met from reading the code.
 - Run the full set of checks from `AGENTS.md`: format, lint, types, tests and build.
 
 A criterion that fails or is not verified stays unchecked. Do not mark a slice `done` with an unchecked line.

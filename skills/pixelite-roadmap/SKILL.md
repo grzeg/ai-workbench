@@ -16,7 +16,7 @@ Inputs: `docs/prd.md` and `docs/tech-stack.md`
 - The scope is the PRD. Do not add features, and do not schedule non-goals.
 - Never put anything online yourself: no tunnel, no deployment, no installed tool. A client demo is only offered, and recorded after the user agrees.
 - No dates, estimates or effort points. The order and the done conditions carry the plan.
-- Refer to requirements, rules and choices by number (FR-1, BR-1, TS-1) instead of copying their text, so that the files cannot drift apart.
+- Refer to requirements, rules and choices by number (FR-1, NFR-1, BR-1, TS-1) instead of copying their text, so that the files cannot drift apart.
 - Talk in Polish by default. If the user writes in another language, switch to it. Write the file in English, whatever the language of the PRD or the conversation. Text the product shows to its users, and quotes of it, stay in the product's language.
 
 ## 1. Read the inputs
@@ -29,7 +29,7 @@ Inputs: `docs/prd.md` and `docs/tech-stack.md`
 
 ## 2. Draft the slices
 
-**Foundation (S-1)** is the thinnest version of the product that runs end to end on the chosen stack: the project set up, the checks working, and one trivial screen or response deployed where the stack says. It also puts the Conventions from the tech stack to work: they are written in `AGENTS.md`, the local checks run, and the required checks run in CI. Making them required on the main branch is a repository setting that the user changes, or approves first. Apart from that, it contains only what the next slice needs. Login or a full database schema come with the first slice that uses them. A component library does not: when the tech stack chose one, the next slice sets it up (see below).
+**Foundation (S-1)** is the thinnest version of the product that runs end to end on the chosen stack: the project set up, the checks working, and one trivial screen or response deployed where the stack says. It also puts the Conventions from the tech stack to work: they are written in `AGENTS.md`, the local checks run, and the required checks run in CI. When the PRD has NFRs, it also sets up the tools that measure them (the test levels, the browsers the tests run on, the performance and accessibility checks, error monitoring) so that later slices are checked against them from the start. Making them required on the main branch is a repository setting that the user changes, or approves first. Apart from that, it contains only what the next slice needs. Login or a full database schema come with the first slice that uses them. A component library does not: when the tech stack chose one, the next slice sets it up (see below).
 
 **UI shell (S-2)**: when the tech stack has an Interface choice, the second slice sets up the interface once: the chosen styling and components, a page layout with navigation, and the base parts every screen reuses (form fields with required marks, buttons, error and success messages that keep what the user typed). It ends with the one trivial screen from S-1 built from these parts. Later slices build their screens from them and do not style on their own. Skip it when the product has no screen.
 
@@ -116,7 +116,7 @@ Status: <todo | in progress | done>
 
 Outcome: <one sentence: what the user can do after it>
 
-Covers: <FR and BR numbers, TS numbers used for the first time>
+Covers: <FR, NFR and BR numbers, TS numbers used for the first time>
 
 Depends on: <S numbers>
 
@@ -125,6 +125,7 @@ Blocked by: <Q or TQ numbers; omit the line when nothing blocks it>
 Done when:
 
 - [ ] <FR number>: all acceptance criteria pass, or the ones this slice covers
+- [ ] <NFR number>: the target is met on the screens this slice adds (browsers, devices, performance, accessibility)
 - [ ] <check the PRD does not have, such as a risk experiment>
 
 ## Client demos
@@ -157,6 +158,7 @@ Done when:
 Read the file back and fix what fails:
 
 - Every FR, with all its acceptance criteria, is in a slice or under Not scheduled. No criterion is in two slices.
+- Every NFR is in the Done when of the first slice where it can fail, and again in each later slice that adds a screen or flow it applies to. A product-wide NFR (browser support, accessibility level, a performance budget) is not checked once and forgotten.
 - Every constraint that can be tested (device, offline use, privacy) is in the Done when of the first slice where it can fail. Constraints have no acceptance criteria of their own, so they are easy to lose.
 - Every business rule is in the slice that first needs it, and every TS choice is in the slice that first uses it.
 - Dependencies point only to earlier slices.

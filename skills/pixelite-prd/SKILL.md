@@ -32,7 +32,8 @@ Go through the notes and collect:
 1. Open questions marked as blocking the PRD.
 2. Contradictions, such as an item both in MVP scope and in Non-goals, or a main flow step that no MVP item covers.
 3. MVP items or business rules too vague to test: you cannot say what a tester would do and what they should see.
-4. Missing success criteria: how the user will know the MVP works for its primary user. The shape notes have no section for this, so ask unless they mention it.
+4. Quality targets in the notes that nobody could check (no number, no named browser or device, no accessibility level), or that the notes leave out although the product is a web or mobile screen product: browsers and devices, performance, accessibility.
+5. Missing success criteria: how the user will know the MVP works for its primary user. The shape notes have no section for this, so ask unless they mention it.
 
 Tell the user in a few lines how many questions there are and what they concern. With no gaps, say so and go to step 4.
 
@@ -56,6 +57,8 @@ Requirements:
 - Order them by the main flow.
 - Acceptance criteria are checks with a clear pass or fail. Include the error, empty and limit cases that the notes or answers settle. If such a case matters and nobody has decided it, make it an open question.
 - When a business rule has a worked example, use its numbers in a criterion.
+- For a requirement with a screen, add criteria for the loading, empty and error states that the notes or answers settle.
+- Quality targets become non-functional requirements (NFR). One NFR is one measurable target with the conditions it holds under (browser and version, device, network, page or flow). "Fast" is not an NFR, "LCP at most 2.5 s on a mid-range phone on 4G for the home page" is. Number them NFR-1, NFR-2 and so on, keep the numbers when updating, and give each a check with a clear pass or fail. State the tool or method only when the notes name it, because choosing tools belongs to the tech stack.
 - A requirement that depends on an open question names it (`Blocked by: Q-1`) and gets criteria only for the settled part.
 
 Status is `Draft` while an open question blocks a requirement, or while a question the notes marked as blocking the PRD is still open. Otherwise it is `Ready`.
@@ -93,6 +96,22 @@ Acceptance criteria:
 
 - [ ] <check with a clear pass or fail>
 
+## Non-functional requirements
+
+### NFR-1: <short name>
+
+<measurable target and the conditions it holds under>
+
+Source: <section of the shape notes, or "PRD interview">
+
+Applies to: <FR numbers, or "whole product">
+
+Blocked by: <Q numbers; omit the line when nothing blocks it>
+
+Acceptance criteria:
+
+- [ ] <check with a clear pass or fail>
+
 ## Business rules
 
 - BR-1: <rule, with its worked example if there is one> (applies to: <FR numbers>)
@@ -118,7 +137,7 @@ Read the file back and fix what fails. A decision the user made in step 3 overri
 
 - Every MVP item and every main flow step is covered by at least one FR.
 - Every FR serves the main flow, and none of them is a non-goal.
-- Every business rule, non-goal, constraint, risk and unresolved question from the notes is in the PRD. The Interface section is too: a screen the user needs becomes part of an FR, and a wish about look and feel, devices or accessibility goes under Constraints.
+- Every business rule, non-goal, constraint, risk and unresolved question from the notes is in the PRD. The Interface section is too: a screen the user needs becomes part of an FR, a wish about look and feel goes under Constraints, and the Quality targets section becomes NFRs.
 - Nothing in the PRD lacks a source in the notes or in the user's answers.
 
 If a fix needs a decision, ask the user instead of choosing.
