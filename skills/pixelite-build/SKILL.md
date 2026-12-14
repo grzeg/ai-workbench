@@ -23,8 +23,9 @@ Slice: $ARGUMENTS (default when empty: the first slice with status `todo` whose 
 
 ## 1. Read the inputs
 
-- `docs/roadmap.md`, `docs/prd.md` or `docs/tech-stack.md` is missing: say which, suggest `/pixelite-roadmap`, `/pixelite-prd` or `/pixelite-tech-stack`, and stop.
+- `docs/roadmap.md`, `docs/prd.md`, `docs/tech-stack.md` or `docs/design.md` is missing: say which, suggest `/pixelite-roadmap`, `/pixelite-prd`, `/pixelite-tech-stack` or `/pixelite-design`, and stop.
 - Read `AGENTS.md` for the commands, conventions and suggested skills.
+- Read the DS decisions of the slice in `docs/design.md`: the entities, contracts, access rules and environments it uses.
 - The slice does not exist, is already `done`, depends on a slice that is not `done`, or is blocked by an open question (Q, TQ, RQ): say what, and ask whether to settle it first or pick another slice. Do not build around it.
 - The working tree has uncommitted changes that are not yours: say so and ask before you create a branch.
 - For every FR, NFR and BR the slice covers, read its text and acceptance criteria in the PRD. Read the Tests convention in `AGENTS.md` to learn how each NFR is measured. The slice's Done when is the target.
@@ -48,7 +49,9 @@ For each task:
 3. Run the checks from `AGENTS.md` that are cheap: format, lint, types and the tests for the changed code. Fix failures before you go on. If a check fails and you cannot fix it, say so instead of hiding it.
 4. Commit the task by the commit convention. Ask once, before the first commit, whether you may commit on this branch, and remember the answer.
 
-If a task shows that the roadmap or the PRD is wrong or incomplete, stop and tell the user which file needs which change, and suggest the skill that updates it. Do not edit it yourself.
+Build to the design: the entity fields, contract shapes, access checks and configuration names come from `docs/design.md`. Add only the migration for the entities this slice uses, and keep secrets out of the repository. If the design does not fit what the code needs, do not adapt it silently.
+
+If a task shows that the roadmap, the PRD or the design is wrong or incomplete, stop and tell the user which file needs which change, and suggest the skill that updates it. Do not edit it yourself.
 
 ## 5. Verify the slice
 

@@ -155,4 +155,4 @@ Read the file back and fix what fails:
 
 If a fix needs a decision, ask the user instead of choosing.
 
-Finish with the file path, the status and the open questions. When the status is `Ready`, say that the next step is `/pixelite-roadmap`. Do not start it.
+Finish with the file path, the status and the open questions. When the status is `Ready`, say that the next step is `/pixelite-design`. Do not start it.

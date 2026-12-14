@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Split the MVP into ordered slices that can each be built, checked and shown on their own. The roadmap says what comes in which order and why. It is not a task list, a technical design or code.
 
-Inputs: `docs/prd.md` and `docs/tech-stack.md`
+Inputs: `docs/prd.md`, `docs/tech-stack.md` and `docs/design.md`
 
 ## Rules
 
@@ -21,15 +21,16 @@ Inputs: `docs/prd.md` and `docs/tech-stack.md`
 
 ## 1. Read the inputs
 
-- One of the files is missing: say which, suggest `/pixelite-prd` or `/pixelite-tech-stack`, and stop.
+- One of the files is missing: say which, suggest `/pixelite-prd`, `/pixelite-tech-stack` or `/pixelite-design`, and stop.
 - One of them is `Draft`, or the tech stack lists PRD changes needed: name the open items and the requirements they touch, and ask whether to continue or settle them first.
+- The design refers to an FR, BR or TS number that no longer exists, or lists tech stack or PRD changes needed: say so and ask whether to update that file first.
 - The tech stack refers to a requirement the PRD no longer has, or a new requirement needs something no choice covers: say so and ask whether to update the tech stack first.
 - The tech stack has no Conventions section: say so and ask whether to update it with `/pixelite-tech-stack` first or continue without.
 - If `docs/roadmap.md` already exists, read it and ask whether to update it or start over. Never overwrite it without that answer. When updating, keep existing slice numbers and statuses, give new slices the next free number and do not reuse removed ones. If a requirement in a `done` slice changed, put the change in a new slice instead of rewriting history.
 
 ## 2. Draft the slices
 
-**Foundation (S-1)** is the thinnest version of the product that runs end to end on the chosen stack: the project set up, the checks working, and one trivial screen or response deployed where the stack says. It also puts the Conventions from the tech stack to work: they are written in `AGENTS.md`, the local checks run, and the required checks run in CI. When the PRD has NFRs, it also sets up the tools that measure them (the test levels, the browsers the tests run on, the performance and accessibility checks, error monitoring) so that later slices are checked against them from the start. Making them required on the main branch is a repository setting that the user changes, or approves first. Apart from that, it contains only what the next slice needs. Login or a full database schema come with the first slice that uses them. A component library does not: when the tech stack chose one, the next slice sets it up (see below).
+**Foundation (S-1)** is the thinnest version of the product that runs end to end on the chosen stack: the project set up, the checks working, and one trivial screen or response deployed where the stack says. It also puts the Conventions from the tech stack to work: they are written in `AGENTS.md`, the local checks run, and the required checks run in CI. When the PRD has NFRs, it also sets up the tools that measure them (the test levels, the browsers the tests run on, the performance and accessibility checks, error monitoring) so that later slices are checked against them from the start. Making them required on the main branch is a repository setting that the user changes, or approves first. It also creates the environments and the configuration the design names for the start (for example local and production, with the secrets kept out of the repository), and one release and rollback done once. Apart from that, it contains only what the next slice needs. Login, and each entity of the data model with its migration, come with the first slice that uses them. The design is followed, but a slice does not build the whole data model up front. A component library does not: when the tech stack chose one, the next slice sets it up (see below).
 
 **UI shell (S-2)**: when the tech stack has an Interface choice, the second slice sets up the interface once: the chosen styling and components, a page layout with navigation, and the base parts every screen reuses (form fields with required marks, buttons, error and success messages that keep what the user typed). It ends with the one trivial screen from S-1 built from these parts. Later slices build their screens from them and do not style on their own. Skip it when the product has no screen.
 
@@ -97,7 +98,7 @@ Status: <todo | in progress | done>
 
 Outcome: <one sentence: what runs, and where>
 
-Covers: <TS numbers>
+Covers: <TS and DS numbers>
 
 Depends on: None
 
@@ -116,7 +117,7 @@ Status: <todo | in progress | done>
 
 Outcome: <one sentence: what the user can do after it>
 
-Covers: <FR, NFR and BR numbers, TS numbers used for the first time>
+Covers: <FR, NFR and BR numbers, TS and DS numbers used for the first time>
 
 Depends on: <S numbers>
 
@@ -160,7 +161,7 @@ Read the file back and fix what fails:
 - Every FR, with all its acceptance criteria, is in a slice or under Not scheduled. No criterion is in two slices.
 - Every NFR is in the Done when of the first slice where it can fail, and again in each later slice that adds a screen or flow it applies to. A product-wide NFR (browser support, accessibility level, a performance budget) is not checked once and forgotten.
 - Every constraint that can be tested (device, offline use, privacy) is in the Done when of the first slice where it can fail. Constraints have no acceptance criteria of their own, so they are easy to lose.
-- Every business rule is in the slice that first needs it, and every TS choice is in the slice that first uses it.
+- Every business rule is in the slice that first needs it, and every TS choice and every DS decision (entity, contract, access rule, environment) is in the slice that first uses it.
 - Dependencies point only to earlier slices.
 - Every client demo was approved by the user, and a tunnel demo carries the whole tunnel checklist.
 - Every slice after S-1 ends with something the user can do or see, or with the result of a risk experiment.
