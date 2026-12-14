@@ -54,6 +54,7 @@ Use one of the two per skill. More `npx` commands: [`skills/README.md`](skills/R
 | `pixelite-shape` | Turn an idea file into `docs/shape-notes.md` |
 | `pixelite-prd` | Turn the notes into `docs/prd.md` |
 | `pixelite-tech-stack` | Choose the stack and conventions: `docs/tech-stack.md` |
+| `pixelite-design` | Decide modules, data model, contracts, access rules and environments: `docs/design.md` |
 | `pixelite-roadmap` | Split the MVP into slices: `docs/roadmap.md` |
 | `pixelite-build` | Build one slice of the roadmap |
 | `write-tests` | Add tests in the project's own style |
@@ -67,6 +68,7 @@ New project, in this order:
 /pixelite-shape idea.md
 /pixelite-prd
 /pixelite-tech-stack
+/pixelite-design
 /pixelite-roadmap
 /pixelite-build S-1
 ```
