@@ -28,7 +28,7 @@ PRD: $ARGUMENTS (default when empty: `docs/prd.md`)
 
 ## 2. Find what drives the choice
 
-List the PRD items that rule options in or out, with their numbers: target devices, offline use, real-time updates, login and permissions, stored data and its sensitivity, files, payments, outside services, expected load. Leave out items that any stack would meet.
+List the PRD items that rule options in or out, with their numbers: target devices, the screens and the look and feel, accessibility, offline use, real-time updates, login and permissions, stored data and its sensitivity, files, payments, outside services, expected load. Leave out items that any stack would meet.
 
 Then ask about what the PRD does not say and the choice depends on. One question per message, only those that matter here:
 
@@ -45,17 +45,18 @@ Go in this order, because later layers depend on earlier ones. Skip layers witho
 
 1. Platform (web, mobile, desktop, CLI) and rendering
 2. Language and framework
-3. Data storage
-4. Login and permissions
-5. Outside services (payments, email, files, AI)
-6. Hosting and deployment
-7. Checks and conventions: types, lint, formatting, tests, CI, and how changes get in. Every project needs these, so that mistakes show up early.
+3. Interface: styling and components. Skip it for a product with no screen. Go by the Interface section of the PRD constraints: the screens, the device, the look and feel, accessibility. Decide how it is styled and whether to use a component library or design system, and say whether the choice covers the form fields, tables, dialogs and navigation the screens need. Check that the library's components are accessible and how its code is added to the project (a package or copied files).
+4. Data storage
+5. Login and permissions
+6. Outside services (payments, email, files, AI)
+7. Hosting and deployment
+8. Checks and conventions: types, lint, formatting, tests, CI, and how changes get in. Every project needs these, so that mistakes show up early.
 
 For each layer give your recommendation, the driver behind it, one realistic alternative, and what the user gives up by not taking it. Merge layers when one tool covers them.
 
 Before you recommend a tool, check its current state in official documentation or the package registry, because your own knowledge may be out of date: the current stable version, whether it is maintained, whether it works with the choices already made, and its price or free tier limits when cost matters. Keep product details and personal data out of search queries. If you cannot check something, say so and mark it `unverified`.
 
-For layer 7, after the tools, settle the conventions before any code exists. Propose them all in one message, so the user can accept them with one answer or change single lines:
+For layer 8, after the tools, settle the conventions before any code exists. Propose them all in one message, so the user can accept them with one answer or change single lines:
 
 - Branch names. Default: `<type>/<short-description>`, with the same types as commits.
 - Commit messages. Default: Conventional Commits, subject in English, imperative mood, with the list of allowed types and whether a scope is used (`feat(auth):`) and which scopes.
