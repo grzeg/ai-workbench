@@ -36,10 +36,11 @@ Cover these in order, because later answers depend on earlier ones:
 1. **User**: one primary user and the situation in which they reach for the product.
 2. **Problem**: what they do today, how often, and why that is not enough.
 3. **Main flow**: the steps from opening the product to getting value.
-4. **MVP scope**: the smallest set that delivers the main flow. For each feature ask: does the flow work without it? If it does, it is out.
-5. **Non-goals**: what the MVP deliberately will not do, especially things a reader would expect.
-6. **Business rules**: calculations, validation, permissions, edge cases, data that must never be wrong or leak. Ask for a worked example when a rule involves numbers or states.
-7. **Risks**: assumptions that could be false, missing data, legal or privacy issues, dependence on outside services.
+4. **Interface**: skip it for a product with no screen (a CLI, a library, an API). Otherwise ask what the user sees and uses: the screens the main flow needs, the device and screen size, and how it should look and feel (plain and functional, a dashboard, like a named product). Ask whether there is a design, brand colors or a UI kit to follow, and whether accessibility or a second interface language matters. Record wishes as wishes. A library or framework the user names goes under Constraints, as for any other technical constraint.
+5. **MVP scope**: the smallest set that delivers the main flow. For each feature ask: does the flow work without it? If it does, it is out.
+6. **Non-goals**: what the MVP deliberately will not do, especially things a reader would expect.
+7. **Business rules**: calculations, validation, permissions, edge cases, data that must never be wrong or leak. Ask for a worked example when a rule involves numbers or states.
+8. **Risks**: assumptions that could be false, missing data, legal or privacy issues, dependence on outside services.
 
 While interviewing:
 
@@ -51,7 +52,7 @@ While interviewing:
 
 ## 4. Write the notes
 
-First check that every MVP item serves the main flow and that nothing is both in scope and a non-goal. Raise any conflict with the user. A conflict they leave unresolved goes to Open questions with both sides.
+First check that every MVP item serves the main flow, that every screen in the Interface section is used by a main flow step, and that nothing is both in scope and a non-goal. Raise any conflict with the user. A conflict they leave unresolved goes to Open questions with both sides.
 
 Then write `docs/shape-notes.md` from this template, creating `docs/` if needed. Use short bullets and the user's own terms. Write "None" in an empty section.
 
@@ -70,6 +71,10 @@ Date: <YYYY-MM-DD>
 ## Problem
 
 ## Main flow
+
+## Interface
+
+<screens, device, look and feel, accessibility; "None" for a product with no screen>
 
 ## MVP scope
 

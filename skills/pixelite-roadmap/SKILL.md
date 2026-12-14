@@ -29,7 +29,9 @@ Inputs: `docs/prd.md` and `docs/tech-stack.md`
 
 ## 2. Draft the slices
 
-**Foundation (S-1)** is the thinnest version of the product that runs end to end on the chosen stack: the project set up, the checks working, and one trivial screen or response deployed where the stack says. It also puts the Conventions from the tech stack to work: they are written in `AGENTS.md`, the local checks run, and the required checks run in CI. Making them required on the main branch is a repository setting that the user changes, or approves first. Apart from that, it contains only what the next slice needs. Login, a full database schema or a component library come with the first slice that uses them.
+**Foundation (S-1)** is the thinnest version of the product that runs end to end on the chosen stack: the project set up, the checks working, and one trivial screen or response deployed where the stack says. It also puts the Conventions from the tech stack to work: they are written in `AGENTS.md`, the local checks run, and the required checks run in CI. Making them required on the main branch is a repository setting that the user changes, or approves first. Apart from that, it contains only what the next slice needs. Login or a full database schema come with the first slice that uses them. A component library does not: when the tech stack chose one, the next slice sets it up (see below).
+
+**UI shell (S-2)**: when the tech stack has an Interface choice, the second slice sets up the interface once: the chosen styling and components, a page layout with navigation, and the base parts every screen reuses (form fields with required marks, buttons, error and success messages that keep what the user typed). It ends with the one trivial screen from S-1 built from these parts. Later slices build their screens from them and do not style on their own. Skip it when the product has no screen.
 
 **Every other slice is vertical**: it goes through all the layers it needs and ends with something the user can do or see. "Database" or "all forms" is not a slice, because nobody can check its value until other parts exist.
 
@@ -160,6 +162,7 @@ Read the file back and fix what fails:
 - Dependencies point only to earlier slices.
 - Every client demo was approved by the user, and a tunnel demo carries the whole tunnel checklist.
 - Every slice after S-1 ends with something the user can do or see, or with the result of a risk experiment.
+- When the tech stack has an Interface choice, the UI shell slice exists and every slice that adds a screen depends on it.
 - When all slices are done, the whole main flow works and the success criteria from the PRD can be checked.
 
 If a fix needs a decision, ask the user instead of choosing.

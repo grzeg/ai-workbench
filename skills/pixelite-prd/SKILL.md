@@ -118,7 +118,7 @@ Read the file back and fix what fails. A decision the user made in step 3 overri
 
 - Every MVP item and every main flow step is covered by at least one FR.
 - Every FR serves the main flow, and none of them is a non-goal.
-- Every business rule, non-goal, constraint, risk and unresolved question from the notes is in the PRD.
+- Every business rule, non-goal, constraint, risk and unresolved question from the notes is in the PRD. The Interface section is too: a screen the user needs becomes part of an FR, and a wish about look and feel, devices or accessibility goes under Constraints.
 - Nothing in the PRD lacks a source in the notes or in the user's answers.
 
 If a fix needs a decision, ask the user instead of choosing.
