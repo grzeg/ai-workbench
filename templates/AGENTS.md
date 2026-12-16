@@ -45,7 +45,7 @@
 
 - Treat a red CI the same as a red build: do not merge.
 - Tests that do not run in the host's build (unit, e2e) must run in CI as a required check on PRs.
-- Dependabot opens PRs for updates. They need user review; never merge automatically.
+- Dependabot (`.github/dependabot.yml`): weekly, minor and patch grouped per ecosystem, majors in separate PRs, `cooldown` set, titles `chore(deps): ...`, Actions pinned by SHA. A PR needs green required checks and user review (read the changelog of every major); never merge automatically.
 - Environment variables are set in the host's dashboard (per environment), not in the repo. `.env.example` is only a template for local dev.
 
 ## Scope and boundaries
