@@ -1,25 +1,25 @@
 <p align="center">
-  <img src="assets/banner.jpg" alt="Cyberpunk armory: racks of custom weapons and ammo under neon light" width="100%">
+  <img src="assets/workbench.jpeg" alt="Cyberpunk workshop: a workbench with tools, a soldering iron and a holographic blueprint under neon light" width="100%">
 </p>
 
-<h1 align="center">armory.ai</h1>
+<h1 align="center">ai-workbench</h1>
 
 <p align="center">
-  <em>"Guns. Lots of guns."</em><br>
+  <em>Sharpen the tools. Then build.</em><br>
   My personal AI toolkit: skills, agents, settings, templates, notes.
 </p>
 
 <p align="center">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-00e5ff?style=flat-square">
   <img alt="Made for Claude Code" src="https://img.shields.io/badge/made%20for-Claude%20Code-ff2d6f?style=flat-square">
-  <img alt="Status: work in progress" src="https://img.shields.io/badge/status-loading...-8a2be2?style=flat-square">
+  <img alt="Status: work in progress" src="https://img.shields.io/badge/status-under%20construction-8a2be2?style=flat-square">
 </p>
 
 ---
 
-Like the armory in The Matrix: the place I come back to before a mission, pick what I need and load it.
+My workbench for AI work: the place I come back to before a project, pick the tools I need and get building.
 
-## Loadout
+## Toolbox
 
 | Folder | What lives there |
 | --- | --- |
@@ -42,7 +42,7 @@ cp templates/AGENTS.md templates/CLAUDE.md /path/to/project/
 ln -s "$PWD/skills/<name>" ~/.claude/skills/<name>
 
 # or install it from GitHub, no clone needed
-npx skills add grzeg/armory.ai --skill pixelite-shape -g -a claude-code
+npx skills add grzeg/ai-workbench --skill pixelite-shape -g -a claude-code
 ```
 
 Use one of the two per skill. More `npx` commands: [`skills/README.md`](skills/README.md#install-with-npx).
@@ -79,7 +79,7 @@ Agents: `code-reviewer` (read-only diff review) and `docs-verifier` (checks libr
 
 Chat is in Polish by default. Files, code, comments, docs and commits are in English.
 
-## Rules of the armory
+## Workbench rules
 
 - Add an item only when it is needed a second time.
 - No secrets, tokens or machine-specific paths. Local overrides live in git-ignored `*.local.*` files.

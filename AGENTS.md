@@ -1,6 +1,6 @@
 # AGENTS.md
 
-armory.ai: personal toolkit for AI work (skills, agents, commands, settings, templates, notes). Mostly Markdown and JSON, no build step.
+ai-workbench: personal toolkit for AI work (skills, agents, commands, settings, templates, notes). Mostly Markdown and JSON, no build step.
 
 ## Commands
 

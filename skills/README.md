@@ -19,7 +19,7 @@ The [`skills`](https://github.com/vercel-labs/skills) CLI installs from the `mai
 
 ```bash
 # install for Claude Code in all projects
-npx skills add grzeg/armory.ai --skill <name> -g -a claude-code
+npx skills add grzeg/ai-workbench --skill <name> -g -a claude-code
 
 # get the latest version
 npx skills update <name> -g
