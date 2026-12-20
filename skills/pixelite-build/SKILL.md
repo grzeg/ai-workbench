@@ -44,7 +44,7 @@ Create a branch from the default branch, named by the convention in `AGENTS.md`.
 
 For each task:
 
-1. Write the code that the task needs, in the style of the surrounding code. For logic and rules, write the test first or together with the code. If the `write-tests` skill is available, use it. If the task is a UI component and the `new-component` skill is available, use it.
+1. Write the code that the task needs, in the style of the surrounding code. For logic and rules, write the test first or together with the code. If the `pixelite-write-tests` skill is available, use it. If the task is a UI component and the `pixelite-new-component` skill is available, use it.
 2. When you use a library API you are not sure about, check its current documentation first (the `context7-mcp` skill, if available).
 3. Run the checks from `AGENTS.md` that are cheap: format, lint, types and the tests for the changed code. Fix failures before you go on. If a check fails and you cannot fix it, say so instead of hiding it.
 4. Commit the task by the commit convention. Ask once, before the first commit, whether you may commit on this branch, and remember the answer.

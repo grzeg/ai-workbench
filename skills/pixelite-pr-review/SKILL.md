@@ -1,5 +1,5 @@
 ---
-name: pr-review
+name: pixelite-pr-review
 description: Review a PR, branch or the current diff for logic bugs, security, performance, tests, types and project conventions, with extra checks for React/TypeScript and accessibility when the diff has them. Use when asked to review a PR, branch, diff or changed files. Reports in the terminal; never posts to GitHub.
 ---
 

@@ -32,7 +32,7 @@
 ## Skills
 
 - <skill>: <when to use it>. Suggested defaults: `/pixelite-build <slice>` to build a roadmap slice, `/code-review` before opening a PR, `/simplify` after a larger change, `/security-review` before merging changes to login, permissions, payments, files or user input, `context7-mcp` when code uses a library API.
-- Frontend projects also: `write-tests`, `new-component`, `pr-review`.
+- Frontend projects also: `pixelite-write-tests`, `pixelite-new-component`, `pixelite-pr-review`.
 
 ## Tests and formatting
 

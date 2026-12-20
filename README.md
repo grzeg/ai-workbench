@@ -57,10 +57,10 @@ Use one of the two per skill. More `npx` commands: [`skills/README.md`](skills/R
 | `pixelite-design` | Decide modules, data model, contracts, access rules and environments: `docs/design.md` |
 | `pixelite-roadmap` | Split the MVP into slices: `docs/roadmap.md` |
 | `pixelite-build` | Build one slice of the roadmap |
-| `write-tests` | Add tests in the project's own style |
-| `new-component` | Add a UI component following the project's pattern |
-| `pr-review` | Review a PR or diff, report in the terminal |
-| `git-conventions` | Name branches, write commits, open PRs with a proper title and description |
+| `pixelite-write-tests` | Add tests in the project's own style |
+| `pixelite-new-component` | Add a UI component following the project's pattern |
+| `pixelite-pr-review` | Review a PR or diff, report in the terminal |
+| `pixelite-git-conventions` | Name branches, write commits, open PRs with a proper title and description |
 
 New project, in this order:
 
@@ -73,7 +73,7 @@ New project, in this order:
 /pixelite-build S-1
 ```
 
-Each step writes one file under `docs/` and stops. Then repeat `/pixelite-build S-2`, `S-3` and so on. Use `write-tests`, `new-component` and `pr-review` whenever you need them.
+Each step writes one file under `docs/` and stops. Then repeat `/pixelite-build S-2`, `S-3` and so on. Use `pixelite-write-tests`, `pixelite-new-component` and `pixelite-pr-review` whenever you need them.
 
 Agents: `code-reviewer` (read-only diff review) and `docs-verifier` (checks library claims against Context7). Link them with `ln -s "$PWD/agents/<name>.md" ~/.claude/agents/<name>.md`.
 
