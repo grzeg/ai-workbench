@@ -15,11 +15,14 @@ deny() {
   exit 2
 }
 
-# Branch named in the command.
-[[ "$command" =~ ([[:space:]:]|refs/heads/)(main|master)([[:space:]]|$) ]] && deny
+# Only the push itself counts, not what follows it (`&& gh pr create --base main`).
+args=${command#*git push}
+args=${args%%[;&|$'\n']*}
+
+# Branch named in the push.
+[[ "$args " =~ ([[:space:]:]|refs/heads/)(main|master)[[:space:]] ]] && deny
 
 # No branch named (`git push`, `git push origin`): the current branch decides.
-args=${command#*git push}
 positional=0
 for word in $args; do
   [[ "$word" == -* ]] || positional=$((positional + 1))
