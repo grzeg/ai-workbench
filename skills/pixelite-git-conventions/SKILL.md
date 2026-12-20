@@ -1,5 +1,5 @@
 ---
-name: git-conventions
+name: pixelite-git-conventions
 description: Name branches, write commit messages and open pull requests with a proper title and description. Use when creating a branch, committing, pushing or opening or editing a PR, and when a repo has no git conventions yet and needs them set up.
 ---
 

@@ -1,5 +1,5 @@
 ---
-name: new-component
+name: pixelite-new-component
 description: Create a new UI component the way this project already builds them: the component, its test, a story if the project uses Storybook, and the export. Use when asked to add or scaffold a component.
 argument-hint: "<ComponentName> [what it does]"
 ---
@@ -33,7 +33,7 @@ Ask only what you cannot read from the request or the code, one question per mes
 Create what the pattern has, and nothing else:
 
 1. **The component.** Semantic HTML first (a `button` for an action, a `label` for an input, headings in order). Keyboard use and visible focus. An accessible name for every control and image. Contrast from the design tokens. Handle the states that were settled in step 2.
-2. **The test**, modeled on the neighbouring tests. If the `write-tests` skill is available, use it. Cover what the user sees and does: the main rendering, each state, each interaction.
+2. **The test**, modeled on the neighbouring tests. If the `pixelite-write-tests` skill is available, use it. Cover what the user sees and does: the main rendering, each state, each interaction.
 3. **The story**, only if the project uses Storybook or a similar tool. One story per meaningful state.
 4. **The export**, only in the way the project does it.
 

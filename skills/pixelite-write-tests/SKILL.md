@@ -1,5 +1,5 @@
 ---
-name: write-tests
+name: pixelite-write-tests
 description: Write or improve tests for a piece of code or a requirement, in the project's own test setup and style: what to test, what to leave out, and proof that the tests fail when the behavior breaks. Use when asked to add tests or when new logic has none.
 argument-hint: "[file, function, FR number or behavior]"
 ---
