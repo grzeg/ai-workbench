@@ -16,7 +16,7 @@ Reusable `settings.json` fragments: permission allowlists, hooks, env. Never put
 
 ```bash
 mkdir -p ~/.claude/hooks ~/.claude/agents
-ln -s "$PWD/settings/hooks/require-review.py" ~/.claude/hooks/
+cp settings/hooks/require-review.py ~/.claude/hooks/   # copy, so a branch switch cannot remove it
 ln -s "$PWD/agents/pr-reviewer.md" ~/.claude/agents/
 skillshare hooks add require-review --file settings/skillshare/require-review.yaml --sync
 ```
