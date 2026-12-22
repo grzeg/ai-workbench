@@ -1,0 +1,11 @@
+# Skillshare hook entry. Install steps: ../README.md
+description: Block merges to main until the pr-reviewer subagent has passed the PR head
+bindings:
+  claude:
+    events:
+      PreToolUse:
+        - matcher: Bash|mcp__.*[Mm]erge.*
+          hooks:
+            - type: command
+              command: python3 "$HOME/.claude/hooks/require-review.py" || exit 2
+              timeout: 60
