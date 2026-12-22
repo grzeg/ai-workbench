@@ -12,6 +12,7 @@ words, or a merge made outside the agent, gets through.
 """
 
 import json
+import os
 import re
 import shlex
 import subprocess
@@ -30,7 +31,10 @@ API_MERGE = re.compile(r"pulls/[^/\s]+/merge\b|/merges\b|mergePullRequest|mergeB
                        r"|enablePullRequestAutoMerge|merge_requests/[^/\s]+/merge\b")
 GIT = r"\bgit\b((?:[ \t]+(?:-[Cc][ \t]+[^\s;&|]+|--?[\w-]+(?:=[^\s;&|]+)?))*)[ \t]+"
 GIT_MERGE = re.compile(GIT + r"(merge|pull)(?![-\w])([^\n;&|()<>`]*)")
-MOVES = re.compile(r"(?:^|[;&|(\n])\s*(?:cd|pushd)\b|\b(?:checkout|switch)\b")
+MOVES = re.compile(r"(?:^|[;&|(\n])\s*(?:cd|pushd)\b|" + GIT + r"(?:checkout|switch)(?![-\w])"
+                   r"|\bgh\b[^\n;&|]*\bcheckout\b")
+# An escaped character, '...' or "..." (group 1), as the shell reads them.
+QUOTED = re.compile(r"""\\.|'[^']*'|"((?:\\.|[^"\\])*)\"""", re.S)
 MCP_MERGE = re.compile(r"^(merge(pullrequest|mergerequest|branch|pr$)|enable\w*automerge)")
 
 
@@ -50,8 +54,10 @@ def run(args, cwd):
 def plain_pr_merge(command):
     """(number, repo) for the one allowed form, "harmless" for help, else None."""
     command = re.sub(r"[ \t]+2>&1\s*$", "", command.strip())
-    # Anything the shell would expand or chain, outside single quotes, is not plain.
-    if re.search(r"[\n;&|<>()`$#{}]", re.sub(r"'[^']*'", "''", command)):
+    # Anything the shell would expand or chain is not plain. Quoted text is dropped in
+    # one left-to-right pass, so an apostrophe inside "..." does not open a quote.
+    bare = QUOTED.sub(lambda m: "$" if m[1] and re.search(r"[$`]", m[1]) else "_", command)
+    if re.search(r"[\n;&|<>()`$#{}]", bare):
         return None
     words = shlex.split(command)
     if words[:3] != ["gh", "pr", "merge"]:
@@ -111,9 +117,13 @@ def check_git(text, cwd):
             continue
         if MOVES.search(text):
             deny(f"run `git {action}` as its own command, so the branch it changes is known.")
+        if re.search(r"--(git-dir|work-tree)", options):
+            deny(f"name the repository of `git {action}` with `-C <folder>`.")
         where = cwd
-        for folder in re.findall(r"-C[ \t]+(\S+)", options):
-            where = run(["sh", "-c", 'cd -- "$1" && pwd', "sh", folder], where) or where
+        for folder in re.findall(r"(?<!\S)-C[ \t]+(\S+)", options):
+            where = os.path.join(where, os.path.expandvars(os.path.expanduser(folder)))
+        if not os.path.isdir(where):
+            deny(f"cannot find the folder of `git -C`, so the branch is unknown. Use a full path.")
         on = run(["git", "symbolic-ref", "--short", "HEAD"], where)
         if on not in PROTECTED:
             continue

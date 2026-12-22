@@ -67,6 +67,25 @@ class RequireReview(unittest.TestCase):
             "git push && gh pr merge 7", "gh pr merge $PR",
         ], reviews=[review("pass")])
 
+    def test_reads_quotes_like_the_shell(self):
+        ok = [review("pass")]
+        self.check(2, ['gh pr merge 7 -b "it\'s $(gh pr merge 8) isn\'t"',
+                       'gh pr merge 7 -b "it\'s `gh pr merge 8` isn\'t"',
+                       "gh pr merge 7 -b \\'$(gh pr merge 8)\\'"], reviews=ok)
+        self.check(0, ['gh pr merge 7 --subject "feat: thing (#7)"', 'gh pr merge 7 -b "Closes #3"',
+                       'gh pr merge 7 -b "it\'s done; really"'], reviews=ok)
+
+    def test_reads_the_branch_of_the_repo_named_with_c(self):
+        self.on("feature")
+        other = self.root / "other"
+        subprocess.run(["git", "init", "-qb", "main", str(other)], check=True)
+        os.environ["OTHER_REPO"] = str(other)
+        self.addCleanup(os.environ.pop, "OTHER_REPO")
+        self.check(2, ["git -C other merge feature", 'git -C "$OTHER_REPO" merge feature',
+                       "git -C $OTHER_REPO pull . feature", "git -C $UNSET/x merge feature",
+                       "git -C ~/no-such-folder merge feature"])
+        self.check(0, ["git merge origin/feat/checkout-page"])
+
     def test_blocks_merges_around_the_pr(self):
         self.check(2, [
             "gh api -X PUT repos/o/r/pulls/$PR/merge", "curl -X PUT https://x/repos/o/r/pulls/7/merge",
