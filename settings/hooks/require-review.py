@@ -2,8 +2,13 @@
 """PreToolUse hook: no merge to main/master without a passing review of the PR head.
 
 The `pr-reviewer` subagent leaves the proof: a GitHub review whose body holds
-`<!-- ai-review sha=<head sha> verdict=pass -->`. A guardrail for the agent, not
-a security boundary: it does not see merges made outside the agent.
+`<!-- ai-review sha=<head sha> verdict=pass -->`.
+
+It does not try to understand the shell. A PR merge passes only in one plain form
+(`gh pr merge <number> [flags]`, alone on the line); any other command that reads
+like a merge is blocked, even if the words are only quoted text. It is a
+guardrail for the agent, not a security boundary: a command built to hide the
+words, or a merge made outside the agent, gets through.
 """
 
 import json
@@ -14,11 +19,19 @@ import sys
 
 PROTECTED = ("main", "master")
 TRUSTED = ("OWNER", "MEMBER", "COLLABORATOR")
-# `gh pr merge` flags that take a value, so the value is not read as the PR.
-VALUE_FLAGS = ("-b", "--body", "-F", "--body-file", "-t", "--subject", "-A",
-               "--author-email", "--match-head-commit", "-R", "--repo")
-HOW = ("Spawn the `pr-reviewer` subagent for this PR, fix the blockers it reports, "
-       "then merge again.")
+SWITCHES = {"-s", "--squash", "-m", "--merge", "-r", "--rebase", "-d", "--delete-branch"}
+VALUES = {"-t", "--subject", "-b", "--body", "-F", "--body-file", "--match-head-commit",
+          "-R", "--repo"}
+FORM = "`gh pr merge <number> --squash`, as the only command"
+
+# Matched against the command with quotes and backslashes removed.
+PR_MERGE = re.compile(r"\bgh\b[^\n;&|]*?\bpr\b[^\n;&|]*?\bmerge\b(?![-\w])")
+API_MERGE = re.compile(r"pulls/[^/\s]+/merge\b|/merges\b|mergePullRequest|mergeBranch"
+                       r"|enablePullRequestAutoMerge|merge_requests/[^/\s]+/merge\b")
+GIT = r"\bgit\b((?:[ \t]+(?:-[Cc][ \t]+[^\s;&|]+|--?[\w-]+(?:=[^\s;&|]+)?))*)[ \t]+"
+GIT_MERGE = re.compile(GIT + r"(merge|pull)(?![-\w])([^\n;&|()<>`]*)")
+MOVES = re.compile(r"(?:^|[;&|(\n])\s*(?:cd|pushd)\b|\b(?:checkout|switch)\b")
+MCP_MERGE = re.compile(r"^(merge(pullrequest|mergerequest|branch|pr$)|enable\w*automerge)")
 
 
 def deny(reason):
@@ -28,110 +41,100 @@ def deny(reason):
 
 def run(args, cwd):
     try:
-        done = subprocess.run(args, cwd=cwd, capture_output=True, text=True, timeout=30)
+        done = subprocess.run(args, cwd=cwd, capture_output=True, text=True, timeout=20)
     except (OSError, subprocess.TimeoutExpired):
         return None
     return done.stdout.strip() if done.returncode == 0 else None
 
 
-def segments(command):
-    """Split a shell command into simple commands, without heredoc bodies."""
-    command = re.sub(r"<<-?\s*(['\"]?)(\w+)\1([^\n]*)\n.*?\n\s*\2(?=\n|$)", r"\3",
-                     command, flags=re.S)
-    command = command.replace("\\\n", " ").replace("\n", " ; ")
-    lexer = shlex.shlex(command, posix=True, punctuation_chars=";&|()")
-    lexer.whitespace_split = True
-    current = []
-    for token in lexer:
-        if token and set(token) <= set(";&|()"):
-            yield current
-            current = []
-        else:
-            current.append(token)
-    yield current
+def plain_pr_merge(command):
+    """(number, repo) for the one allowed form, "harmless" for help, else None."""
+    command = re.sub(r"[ \t]+2>&1\s*$", "", command.strip())
+    # Anything the shell would expand or chain, outside single quotes, is not plain.
+    if re.search(r"[\n;&|<>()`$#{}]", re.sub(r"'[^']*'", "''", command)):
+        return None
+    words = shlex.split(command)
+    if words[:3] != ["gh", "pr", "merge"]:
+        return None
+    args = words[3:]
+    if args in (["--help"], ["-h"]) or (len(args) == 2 and "--disable-auto" in args):
+        return "harmless"
+    numbers, repo, index = [], None, 0
+    while index < len(args):
+        name, equals, value = args[index].partition("=")
+        if name in VALUES:
+            if not equals:
+                index += 1
+                if index == len(args):
+                    return None
+                value = args[index]
+            if name in ("-R", "--repo"):
+                repo = value
+        elif args[index].isdigit():
+            numbers.append(args[index])
+        elif args[index] not in SWITCHES:
+            return None
+        index += 1
+    return (numbers[0], repo) if len(numbers) == 1 else None
 
 
-def check_pr(args, repo, cwd):
-    if "--disable-auto" in args:
-        return
-    if "--auto" in args:
-        deny("`--auto` can merge commits pushed after the review. Merge without it.")
-    selector, skip = [], False
-    for index, arg in enumerate(args):
-        if skip:
-            skip = False
-        elif arg in VALUE_FLAGS:
-            skip = True
-            if arg in ("-R", "--repo"):
-                repo = args[index + 1:index + 2]
-        elif arg.startswith("--repo="):
-            repo = [arg.split("=", 1)[1]]
-        elif not arg.startswith(("-", ">", "<")):
-            selector.append(arg)
-    view = ["gh", "pr", "view", *selector[:1], "--json", "number,baseRefName,headRefOid,reviews"]
-    if repo:
-        view += ["--repo", repo[0]]
-    output = run(view, cwd)
+def check_review(number, repo, cwd):
+    view = ["gh", "pr", "view", number, "--json", "number,baseRefName,headRefOid,reviews"]
+    output = run(view + (["--repo", repo] if repo else []), cwd)
     if output is None:
         deny("cannot read the PR with `gh pr view`, so the review cannot be checked.")
     pr = json.loads(output)
     if pr["baseRefName"] not in PROTECTED:
         return
     head = pr["headRefOid"]
-    marker = re.compile(rf"<!-- ai-review sha={head} verdict=(pass|fail) -->")
+    marker = re.compile(rf"\A<!-- ai-review sha={head} verdict=(pass|fail) -->")
     verdicts = []
     for review in pr["reviews"]:
-        found = marker.search(review.get("body") or "")
+        found = marker.match(review.get("body") or "")
         if found and review.get("authorAssociation") in TRUSTED:
             verdicts.append((review.get("submittedAt") or "", found[1]))
+    how = "Run the `pr-reviewer` subagent, fix its blockers, then merge again."
     if not verdicts:
-        deny(f"PR #{pr['number']} has no review of commit {head[:7]}. {HOW}")
+        deny(f"PR #{number} has no review of commit {head[:7]}. {how}")
     if max(verdicts)[1] != "pass":
-        deny(f"the review of PR #{pr['number']} at {head[:7]} found blockers. {HOW}")
+        deny(f"the review of PR #{number} at {head[:7]} found blockers. {how}")
+
+
+def check_git(text, cwd):
+    for found in GIT_MERGE.finditer(text):
+        options, action, rest = found[1], found[2], found[3].split()
+        flags = {word for word in rest if word.startswith("-")}
+        names = [word for word in rest if not word.startswith("-") and word != "2"]
+        if flags & {"--abort", "--quit", "--continue", "--help", "-h"}:
+            continue
+        if action == "pull" and len(names) < 2:  # updates the branch from its upstream
+            continue
+        if MOVES.search(text):
+            deny(f"run `git {action}` as its own command, so the branch it changes is known.")
+        where = cwd
+        for folder in re.findall(r"-C[ \t]+(\S+)", options):
+            where = run(["sh", "-c", 'cd -- "$1" && pwd', "sh", folder], where) or where
+        on = run(["git", "symbolic-ref", "--short", "HEAD"], where)
+        if on not in PROTECTED:
+            continue
+        own = names == [f"origin/{on}"] if action == "merge" else names[1:] == [on]
+        if not own:
+            deny(f"no local merge into {on}. Open a PR and merge it with `gh pr merge`.")
 
 
 def check_bash(command, cwd):
-    branch = None  # set when the command itself switches branches
-    pushed = False
-    for words in segments(command):
-        while words and re.match(r"\w+=", words[0]):
-            words = words[1:]
-        if not words:
-            continue
-        program, args = words[0].rsplit("/", 1)[-1], words[1:]
-        if program == "cd" and args:
-            cwd = run(["sh", "-c", f"cd {shlex.quote(args[0])} 2>/dev/null && pwd"], cwd) or cwd
-        elif program == "git":
-            where = cwd
-            while len(args) > 1 and args[0] in ("-C", "-c"):
-                if args[0] == "-C":
-                    where = args[1] if args[1].startswith("/") else f"{cwd}/{args[1]}"
-                args = args[2:]
-            if not args:
-                continue
-            action, rest = args[0], args[1:]
-            names = [a for a in rest if not a.startswith("-")]
-            if action == "push":
-                pushed = True
-            elif action in ("checkout", "switch") and names:
-                branch = names[0]
-            elif action == "merge":
-                on = branch or run(["git", "symbolic-ref", "--short", "HEAD"], where)
-                updating = {"--abort", "--quit", "--ff-only"} & set(rest) or names == [f"origin/{on}"]
-                if on in PROTECTED and not updating:
-                    deny(f"no local merge into {on}. Open a PR and merge it with `gh pr merge`.")
-        elif program == "gh":
-            repo = []
-            while len(args) > 1 and args[0] in ("-R", "--repo"):
-                repo, args = [args[1]], args[2:]
-            if args[:2] == ["pr", "merge"]:
-                if pushed:
-                    deny("push and merge in one command. Push first, review, then merge.")
-                check_pr(args[2:], repo, cwd)
-            elif args[:1] == ["api"] and any(
-                    re.search(r"pulls/\d+/merge|/merges$|mergePullRequest|enablePullRequestAutoMerge", a)
-                    for a in args):
-                deny("no merge through `gh api`. Use `gh pr merge`.")
+    text = re.sub(r"[\\'\"]", "", command.replace("\\\n", " "))
+    if PR_MERGE.search(text):
+        plain = plain_pr_merge(command)
+        if plain is None:
+            deny(f"this reads like a PR merge in a form the review check cannot verify. Use {FORM}. "
+                 "If the words are only text, put them in a file with the Write tool.")
+        if plain != "harmless":
+            check_review(*plain, cwd)
+        return
+    if API_MERGE.search(text) and re.search(r"\b(gh|curl|wget|http)\b", text):
+        deny(f"no merge through the API. Use {FORM}.")
+    check_git(text, cwd)
 
 
 def main():
@@ -139,12 +142,12 @@ def main():
         event = json.load(sys.stdin)
         tool = event.get("tool_name", "")
         if tool.startswith("mcp__"):
-            if re.search(r"merge_?pull_?request|pull_?request_?(auto_?)?merge|merge_pr", tool, re.I):
-                deny(f"`{tool}` skips the review check. Use `gh pr merge`.")
+            name = tool.rsplit("__", 1)[-1].replace("_", "").replace("-", "").lower()
+            if MCP_MERGE.search(name):
+                deny(f"`{tool}` skips the review check. Use {FORM}.")
             return
         command = event.get("tool_input", {}).get("command", "")
-        if "merge" in command.lower():
-            check_bash(command, event.get("cwd") or ".")
+        check_bash(command, event.get("cwd") or ".")
     except Exception as error:  # fail closed: a crash (exit 1) would let the merge run
         deny(f"the review check failed: {error}")
 

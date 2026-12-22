@@ -10,7 +10,7 @@ Reusable `settings.json` fragments: permission allowlists, hooks, env. Never put
 | Hook | Event | What it does |
 | --- | --- | --- |
 | `block-main-push.sh` | `PreToolUse` on `Bash` | Blocks `git push` that names `main` / `master`, or names no branch while `main` / `master` is checked out. Exit 2 tells Claude to push a feature branch instead. |
-| `require-review.py` | `PreToolUse` on `Bash` and MCP merge tools | Blocks a merge to `main` / `master` until the `pr-reviewer` subagent has posted a passing review of the PR head. Needs `gh` and Python 3. Test: `python3 settings/hooks/test_require_review.py`. |
+| `require-review.py` | `PreToolUse` on `Bash` and MCP merge tools | Blocks a merge to `main` / `master` until the `pr-reviewer` subagent has posted a passing review of the PR head. A PR merge passes only as `gh pr merge <number> [flags]` on its own line; any other command that reads like a merge is blocked, quoted text included. Needs `gh` and Python 3. Copy the script again after changing it. Test: `python3 settings/hooks/test_require_review.py`. |
 
 `require-review.py` is registered through [skillshare](https://github.com/runkids/skillshare), not `hooks.json`. From the repo root:
 

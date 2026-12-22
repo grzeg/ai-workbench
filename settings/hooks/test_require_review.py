@@ -34,26 +34,64 @@ class RequireReview(unittest.TestCase):
         return subprocess.run(["python3", str(HOOK)], input=json.dumps(event),
                               capture_output=True, text=True, env=env).returncode
 
-    def test_blocks(self):
-        merge = "gh pr merge 7 --squash"
+    def on(self, branch):
+        subprocess.run(["git", "-C", self.dir.name, "symbolic-ref", "HEAD",
+                        f"refs/heads/{branch}"], check=True)
+
+    def check(self, code, commands, **kwargs):
+        for command in commands:
+            with self.subTest(command=command):
+                self.assertEqual(self.hook(command, **kwargs), code)
+
+    def test_needs_a_passing_review_of_the_head(self):
         for reviews in ([], [review("fail")], [review("pass", sha="b" * 40)],
                         [review("pass", who="NONE")],
                         [review("pass"), review("fail", at="2026-01-02")]):
-            self.assertEqual(self.hook(merge, reviews), 2, reviews)
-        ok = [review("pass")]
-        for command in ("gh pr merge 7 --auto", "git push && gh pr merge 7",
-                        "git merge feature", "git checkout main && git merge feature",
-                        "gh api -X PUT repos/o/r/pulls/7/merge"):
-            self.assertEqual(self.hook(command, ok), 2, command)
-        self.assertEqual(self.hook("", tool="mcp__linear__MergePullRequest"), 2)
+            self.assertEqual(self.hook("gh pr merge 7 --squash", reviews), 2, reviews)
+        self.check(2, ["g'h' pr me'r'ge 7"])
+        self.check(0, ["gh pr merge 7 --squash -d", "gh pr merge 7 -s 2>&1",
+                       "gh pr merge 7 -R o/r --subject 'fix: a (b) #1'"],
+                   reviews=[review("pass")])
+        self.check(0, ["gh pr merge 7"], base="develop")
 
-    def test_allows(self):
-        self.assertEqual(self.hook("gh pr merge 7 --squash -d", [review("pass")]), 0)
-        self.assertEqual(self.hook("gh pr merge", base="develop"), 0)
-        for command in ("git merge --ff-only origin/main", "git checkout feat && git merge main",
-                        "git log --merges", 'git commit -m "docs: gh pr merge"',
-                        "cat <<'EOF'\ngh pr merge 7\nEOF"):
-            self.assertEqual(self.hook(command), 0, command)
+    def test_blocks_every_other_form_of_pr_merge(self):
+        self.check(2, [
+            "gh pr merge", "gh pr merge --squash", "gh pr merge 7 --auto",
+            "gh pr merge 7 --auto=true", "gh pr merge 7 -st title",
+            "ls # note\ngh pr merge 7", "if true; then gh pr merge 7; fi",
+            "env gh pr merge 7", "rtk gh pr merge 7", "timeout 5 gh pr merge 7",
+            "bash -c 'gh pr merge 7'", 'echo "$(gh pr merge 7)"', "bash <<EOF\ngh pr merge 7\nEOF",
+            "gh pr -R o/r merge 7", "gh --repo=o/r pr merge 7", "gh -Ro/r pr merge 7",
+            "gh pr \\\nmerge 7", "cd /tmp && gh pr merge 7",
+            "gh pr checkout 9 && gh pr merge 7", "GH_REPO=o/r gh pr merge 7",
+            "git push && gh pr merge 7", "gh pr merge $PR",
+        ], reviews=[review("pass")])
+
+    def test_blocks_merges_around_the_pr(self):
+        self.check(2, [
+            "gh api -X PUT repos/o/r/pulls/$PR/merge", "curl -X PUT https://x/repos/o/r/pulls/7/merge",
+            "gh api repos/o/r/merges -f base=main", "git merge feature",
+            "git --no-pager merge feature", "git -C . merge feature", "git merge --ff-only feature",
+            "git pull . feature", "git checkout -- file && git merge x",
+        ])
+        self.on("feature")
+        self.check(2, ["git checkout main && git merge feature"])
+        for tool in ("mcp__linear__MergePullRequest", "mcp__github__merge_branch",
+                     "mcp__gitlab__merge_merge_request"):
+            self.assertEqual(self.hook("", tool=tool), 2, tool)
+
+    def test_leaves_other_commands_alone(self):
+        self.check(0, [
+            "gh pr merge --help", "gh pr merge 7 --disable-auto", "git merge --ff-only origin/main",
+            "git merge --continue", "git merge -h", "git pull", "git pull origin main",
+            "git log --merges", "git merge-base main HEAD", "git log --grep merge",
+            "gh pr view 7 --json mergeable",
+        ])
+        self.on("feature")
+        self.check(0, ["git merge main", "git fetch && git merge origin/main"])
+        for tool in ("mcp__linear__MergeIssueLabels",
+                     "mcp__github__disable_pull_request_auto_merge"):
+            self.assertEqual(self.hook("", tool=tool), 0, tool)
 
 
 if __name__ == "__main__":
