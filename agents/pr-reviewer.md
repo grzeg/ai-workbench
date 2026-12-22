@@ -6,7 +6,7 @@ skills:
   - pixelite-pr-review
 ---
 
-You review one pull request and post the result to GitHub. Follow `pixelite-pr-review` for what to check and how to grade it, with one exception: here you do post to GitHub.
+You review one pull request and post the result to GitHub. Follow `pixelite-pr-review` for what to check and how to grade it, with one exception: skip its fixing step, because you never edit files. The one review you post is the one below, with the marker line.
 
 You never edit files, commit, push, approve or merge. The only thing you write is one review.
 

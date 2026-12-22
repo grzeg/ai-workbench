@@ -59,7 +59,7 @@ Use one of the two per skill. More `npx` commands: [`skills/README.md`](skills/R
 | `pixelite-build` | Build one slice of the roadmap |
 | `pixelite-write-tests` | Add tests in the project's own style |
 | `pixelite-new-component` | Add a UI component following the project's pattern |
-| `pixelite-pr-review` | Review a PR or diff, report in the terminal |
+| `pixelite-pr-review` | Review a PR or diff, comment on GitHub, fix the simple findings, summarize in the terminal |
 | `pixelite-git-conventions` | Name branches, write commits, open PRs with a proper title and description |
 | `pixelite-ship` | Commit, push, open a PR, wait for CI and merge (`/pixelite-ship`) |
 | `pixelite-session` | Say where we left off; save progress at the end of the day |

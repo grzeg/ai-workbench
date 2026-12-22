@@ -1,11 +1,11 @@
 ---
 name: pixelite-pr-review
-description: Review a PR, branch or the current diff for logic bugs, security, performance, tests, types and project conventions, with extra checks for React/TypeScript and accessibility when the diff has them. Use when asked to review a PR, branch, diff or changed files. Reports in the terminal; never posts to GitHub.
+description: Review a PR, branch or the current diff for logic bugs, security, performance, tests, types and project conventions, with extra checks for React/TypeScript and accessibility when the diff has them. Use when asked to review a PR, branch, diff or changed files. Posts PR findings as inline comments on GitHub, fixes simple ones and prints a summary report in the terminal.
 ---
 
 # PR review
 
-Review the change as a senior engineer. Report problems only: no praise, no filler.
+Review the change as a senior engineer. Report problems only: no praise, no filler. If the caller says not to edit or not to post, skip that step; the rest still applies.
 
 Always talk to the developer in Polish (questions, progress notes and reports), even when the command, its argument, the files or the tool output are in English. Code, identifiers, file paths and suggested code stay in English, and so do any comments or docs you suggest.
 
@@ -47,22 +47,51 @@ Only report what you can point to in the diff. If unsure, say what you could not
 - **important**: should be fixed, but does not break behavior now.
 - **nit**: style or preference. Keep to a few, and skip what the formatter or linter already enforces.
 
-## 5. Output
+## 5. Post to GitHub
 
-Terminal only. Do not post comments to GitHub, push, or edit files unless the user asks.
+Only when the change is a pull request. Post one review with event `COMMENT`, never approve or request changes. A finding on a line of the diff goes into `comments`, the rest into `body`. Do this before any fix, so the comments match the reviewed commit.
+
+```bash
+gh api repos/{owner}/{repo}/pulls/<n>/reviews --method POST --input - <<'JSON'
+{
+  "commit_id": "<headRefOid>",
+  "event": "COMMENT",
+  "body": "<summary>",
+  "comments": [
+    { "path": "src/file.ts", "line": 42, "side": "RIGHT", "body": "BLOCKER: <problem>. <fix>." }
+  ]
+}
+JSON
+```
+
+Write comments in English. Do not repeat a finding that an earlier review already raised on the same line.
+
+## 6. Fix the simple findings
+
+A finding is simple when all of these hold: one obvious fix, a few lines in one file, no change in intended behavior, API or dependencies. Examples: typo, unused import, wrong `key`, missing `alt` or label, lint error. Everything else stays a finding, including anything that needs a decision.
+
+- Fix only when the reviewed branch is checked out and the file has no uncommitted changes. Otherwise skip and say why.
+- After fixing, run the checks again.
+- Leave the fixes uncommitted. Commit and push only when the user asks.
+
+## 7. Terminal report
+
+Always end with this summary, in Polish:
 
 ```text
 Summary: <one line: scope and overall verdict>
 Checks: tsc ✓ | lint ✗ (3) | tests ✓   (or "not run: <reason>")
+Count: blocker 1 | important 2 | nit 0 | fixed 1
+GitHub: <link to the review>   (or "not posted: <reason>")
 
 BLOCKER
 - path/to/file.tsx:42 <problem>. Why it matters. Suggested fix.
 
 IMPORTANT
-- ...
+- [fixed] ...
 
 NIT
 - ...
 ```
 
-Omit empty sections. Every finding has `file:line`. End with the questions you could not answer from the diff, if any.
+Omit empty sections. Every finding has `file:line`; fixed ones are marked `[fixed]`. End with the questions you could not answer from the diff, if any.
