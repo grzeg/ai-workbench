@@ -19,7 +19,7 @@
 
 ## Conventions
 
-- Everything in the repository is in English: code, identifiers, comments, logs, tests, docs and file names. Only chat with the user is in the user's language. Text the product shows to its users stays in the product's language.
+- Everything in the repository is in English: code, identifiers, comments, logs, tests, docs and file names. Only chat with the developer is in Polish. Text the product shows to its users stays in the product's language.
 - <rule that is not obvious from the code>
 - No new dependencies outside the fixed stack without asking the user.
 - No placeholder content such as "Lorem ipsum" in committed code. Use clearly marked TODOs or ask the user for real content.

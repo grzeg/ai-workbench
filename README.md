@@ -79,7 +79,7 @@ Each step writes one file under `docs/` and stops. Then repeat `/pixelite-build 
 
 Agents: `code-reviewer` (read-only diff review) and `docs-verifier` (checks library claims against Context7). Link them with `ln -s "$PWD/agents/<name>.md" ~/.claude/agents/<name>.md`.
 
-Chat is in Polish by default. Files, code, comments, docs and commits are in English.
+Chat with the developer is in Polish. Files, code, comments, docs and commits are in English.
 
 ## Workbench rules
 

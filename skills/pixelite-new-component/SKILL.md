@@ -16,7 +16,7 @@ Component: $ARGUMENTS
 - If the project has no components yet or the existing ones disagree, stop and ask which pattern to use, with your recommendation. When the choice is settled, write it down in `AGENTS.md` only if the user agrees.
 - No new dependency without asking. Use the project's existing design tokens, components and utilities instead of new ones.
 - Build only the component that was asked for. Do not add props or variants "for later".
-- Talk in Polish by default. If the user writes in another language, switch to it. Code, comments and names are in English. Text the product shows to its users stays in the product's language, and is never invented: if the text or data is missing, ask or leave a clearly marked TODO.
+- Always talk to the developer in Polish (questions, progress notes and reports), even when the command, its argument, the files or the tool output are in English. Code, comments and names are in English. Text the product shows to its users stays in the product's language, and is never invented: if the text or data is missing, ask or leave a clearly marked TODO.
 
 ## 1. Find the pattern
 

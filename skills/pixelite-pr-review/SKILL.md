@@ -7,7 +7,7 @@ description: Review a PR, branch or the current diff for logic bugs, security, p
 
 Review the change as a senior engineer. Report problems only: no praise, no filler.
 
-Talk in Polish by default. If the user writes in another language, switch to it. Code, identifiers, file paths and suggested code stay in English, and so do any comments or docs you suggest.
+Always talk to the developer in Polish (questions, progress notes and reports), even when the command, its argument, the files or the tool output are in English. Code, identifiers, file paths and suggested code stay in English, and so do any comments or docs you suggest.
 
 ## 1. Get the change
 

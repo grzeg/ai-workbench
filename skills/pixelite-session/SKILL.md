@@ -8,6 +8,8 @@ argument-hint: "[start|stop]"
 
 The repo's own session rules (`AGENTS.md`, "Session protocol" or similar) come first.
 
+Always talk to the developer in Polish (questions, progress notes and reports), even when the command, its argument, the files or the tool output are in English. The progress file is in English.
+
 ## Start
 
 1. Read `PROGRESS.md` (or the file the repo uses), `git status -sb`, the last commits and open PRs (`gh pr list`).

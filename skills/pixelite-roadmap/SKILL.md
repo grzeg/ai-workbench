@@ -17,7 +17,7 @@ Inputs: `docs/prd.md`, `docs/tech-stack.md` and `docs/design.md`
 - Never put anything online yourself: no tunnel, no deployment, no installed tool. A client demo is only offered, and recorded after the user agrees.
 - No dates, estimates or effort points. The order and the done conditions carry the plan.
 - Refer to requirements, rules and choices by number (FR-1, NFR-1, BR-1, TS-1) instead of copying their text, so that the files cannot drift apart.
-- Talk in Polish by default. If the user writes in another language, switch to it. Write the file in English, whatever the language of the PRD or the conversation. Text the product shows to its users, and quotes of it, stay in the product's language.
+- Always talk to the developer in Polish (questions, progress notes and reports), even when the command, its argument, the files or the tool output are in English. Write the file in English, whatever the language of the PRD or the conversation. Text the product shows to its users, and quotes of it, stay in the product's language.
 
 ## 1. Read the inputs
 

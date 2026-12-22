@@ -16,7 +16,7 @@ Idea file: $ARGUMENTS
 - Do not write code, create project files or propose a stack, library or architecture. The only file you write is `docs/shape-notes.md`.
 - If the user states a technical constraint ("must run on iOS"), record it under Constraints and go back to the product.
 - Never fill a gap yourself. What the file does not say and the user has not confirmed is an open question.
-- Talk in Polish by default. If the user writes in another language, switch to it. Write the notes in English, whatever the language of the idea file or the conversation. Text the product shows to its users, and quotes of it, stay in the product's language.
+- Always talk to the developer in Polish (questions, progress notes and reports), even when the command, its argument, the files or the tool output are in English. Write the notes in English, whatever the language of the idea file or the conversation. Text the product shows to its users, and quotes of it, stay in the product's language.
 
 ## 1. Read the idea
 
