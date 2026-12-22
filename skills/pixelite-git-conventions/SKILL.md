@@ -7,6 +7,8 @@ description: Name branches, write commit messages and open pull requests with a 
 
 One routine for branches, commits and pull requests, so the history reads the same everywhere.
 
+Always talk to the developer in Polish (questions, progress notes and reports), even when the command, its argument, the files or the tool output are in English. Branch names, commits, pull requests and convention files are in English.
+
 ## 1. Find the repo's own rules first
 
 Read `CONTRIBUTING.md`, the git section of `AGENTS.md` and `.github/pull_request_template.md`. If they exist, follow them and ignore the defaults below. Check the hooks too (`lefthook.yml`, `.husky/`): they show what is enforced.

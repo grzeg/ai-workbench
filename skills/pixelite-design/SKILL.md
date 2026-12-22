@@ -19,7 +19,7 @@ PRD: $ARGUMENTS (default when empty: `docs/prd.md`). The tech stack is `docs/tec
 - Prefer the simplest design that meets the PRD: fewer entities, fewer endpoints, fewer environments. Each addition has to earn its place.
 - You recommend, the user decides. Record only decisions the user confirmed.
 - Never fill a gap yourself. Every field, rule and number comes from the PRD, the tech stack or an answer from the user. The rest is an open question.
-- Talk in Polish by default. If the user writes in another language, switch to it. Write the file in English, whatever the language of the PRD or the conversation. Text the product shows to its users, and quotes of it, stay in the product's language.
+- Always talk to the developer in Polish (questions, progress notes and reports), even when the command, its argument, the files or the tool output are in English. Write the file in English, whatever the language of the PRD or the conversation. Text the product shows to its users, and quotes of it, stay in the product's language.
 
 ## 1. Read the inputs
 

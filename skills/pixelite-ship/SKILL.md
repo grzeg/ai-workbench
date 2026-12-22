@@ -9,6 +9,8 @@ disable-model-invocation: true
 
 Typing the command is the user's approval to commit, push, open a PR and merge it. Do not ask again between steps. It approves nothing else.
 
+Always talk to the developer in Polish (questions, progress notes and reports), even when the command, its argument, the files or the tool output are in English. Commits, branch names, PR titles and descriptions are in English.
+
 Naming and PR text follow `pixelite-git-conventions` and the repo's own rules. This skill overrides only its "never merge" rule.
 
 ## Steps

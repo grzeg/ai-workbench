@@ -16,7 +16,7 @@ Target: $ARGUMENTS (default when empty: the code in the current diff that has no
 - Copy the style of the existing tests: file location, names, helpers, how data is set up. If there are no tests yet, say so and ask which tools to use. Check `AGENTS.md` and the tech stack first.
 - Test behavior, not implementation. Do not assert on private functions, internal state, call counts of your own code or exact class names.
 - Never change the code under test to make a test pass, unless you found a real bug. Report the bug and the fix separately.
-- Talk in Polish by default. If the user writes in another language, switch to it. Test names, comments and code are in English.
+- Always talk to the developer in Polish (questions, progress notes and reports), even when the command, its argument, the files or the tool output are in English. Test names, comments and code are in English.
 
 ## 1. Understand the target
 

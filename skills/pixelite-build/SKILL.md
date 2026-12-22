@@ -19,7 +19,7 @@ Slice: $ARGUMENTS (default when empty: the first slice with status `todo` whose 
 - No new dependency or tool outside the tech stack without asking. When there is more than one reasonable approach to a task, stop and ask with your recommendation.
 - Never push, deploy or put anything online without the user's approval for that step. Never commit secrets or machine-specific paths.
 - Write only code, tests and docs for the slice, plus the status and checkboxes of this slice in `docs/roadmap.md`. Leave the PRD and the tech stack as they are. Tasks live in the chat, not in a file.
-- Talk in Polish by default. If the user writes in another language, switch to it. Code, comments, docs, commits and pull requests are in English. Text the product shows to its users stays in the product's language.
+- Always talk to the developer in Polish (questions, progress notes and reports), even when the command, its argument, the files or the tool output are in English. Code, comments, docs, commits and pull requests are in English. Text the product shows to its users stays in the product's language.
 
 ## 1. Read the inputs
 
